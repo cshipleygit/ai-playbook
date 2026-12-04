@@ -1,7 +1,11 @@
-# AI-written tests that pass with nothing tested
-
-> I asked an agent to write automated tests for a catalog item. They passed. They were also testing nothing. A green result from AI-written tests is a claim, not evidence.
-
+---
+title: "AI-written tests that pass with nothing tested"
+summary: "I asked an agent to write automated tests for a catalog item. They passed. They were also testing nothing. A green result from AI-written tests is a claim, not evidence."
+project: "ServiceNow work"
+date: 2026-11-21
+tags: [testing]
+tools: [servicenow, mcp]
+---
 ## The problem
 
 I wanted Automated Test Framework (ATF) tests covering each acceptance criterion for an access-request catalog item: manager approval, an extra approval for the highest access level, group assignment and the task description. I asked the agent to "make sure that the steps are filled in within the cases as well and are correct".

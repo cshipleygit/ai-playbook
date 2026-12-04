@@ -1,7 +1,11 @@
-# From plausible to verified: the chat drafts the fix, an agent checks it
-
-> A chat model reasoning about a system it can't see gives you a plausible fix. An agent that can see the system and has to show its evidence turns it into a correct one.
-
+---
+title: "From plausible to verified: the chat drafts the fix, an agent checks it"
+summary: "A chat model reasoning about a system it can't see gives you a plausible fix. An agent that can see the system and has to show its evidence turns it into a correct one."
+project: "ServiceNow work"
+date: 2026-11-20
+tags: [verification]
+tools: [servicenow, mcp]
+---
 ## The problem
 
 Claude is good at reasoning through a platform problem, but in a chat it can't see the real system. It doesn't know which custom fields we use, which scripts already exist, or what the platform actually does at runtime. It will still give a confident, well-structured answer, and parts of that answer are guesses.

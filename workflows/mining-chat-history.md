@@ -1,7 +1,11 @@
-# Mining my own AI chat history for playbook entries, on a read budget
-
-> A local script turns months of raw AI chat logs into small, redacted text files, and a model reads only a budgeted sample of them. The model never sees the raw data, and nothing it reads goes over the budget.
-
+---
+title: "Mining my own AI chat history for playbook entries, on a read budget"
+summary: "A local script turns months of raw AI chat logs into small, redacted text files, and a model reads only a budgeted sample of them. The model never sees the raw data, and nothing it reads goes over the budget."
+project: "ServiceNow work"
+date: 2026-11-21
+tags: [verification, cost]
+tools: [python]
+---
 ## The problem
 
 The real examples for this playbook were sitting in five months of Copilot chat history: 363 sessions, 857 MB of JSON, with single files up to 101 MB. Pasting that into a model would be expensive and would push a lot of work data through it. Reading it myself would take days.

@@ -1,0 +1,124 @@
+---
+layout: default
+body_class: home
+---
+{%- assign home = site.data.home -%}
+{%- capture featured_url -%}/{{ home.featured }}.html{%- endcapture -%}
+{%- assign featured = site.pages | where: "url", featured_url | first -%}
+<p class="intro">{{ site.description }}</p>
+
+<article class="featured" aria-labelledby="featured-title">
+  <div class="featured-copy">
+    <h1 id="featured-title"><a href="{{ featured.url | relative_url }}">{{ featured.title }}</a></h1>
+    <p class="lead">{{ featured.summary }}</p>
+    <a class="read" href="{{ featured.url | relative_url }}">Read the entry <span aria-hidden="true">&rarr;</span></a>
+  </div>
+  {%- if home.featured == "evals/distilled-skill-results" %}
+  <figure class="system-map fig" role="img" aria-label="Success on 17 held-out tasks, 51 runs per model: gemma4:12b 14% without the skill, 33% with it; qwen3.5:9b 10% to 35%; qwen3.5:4b 12% to 27%. Claude Opus 5.5 with the same loop: 94%.">
+    <svg viewBox="0 0 420 420" fill="none" aria-hidden="true">
+      <text x="40" y="58" class="fig-title">Success on 17 held-out tasks</text>
+      <text x="40" y="80" class="muted small">without the skill → with it, 51 runs each</text>
+      <line class="axis" x1="60" y1="330" x2="380" y2="330"/>
+      <text class="muted num" x="60" y="352" text-anchor="middle">0%</text>
+      <text class="muted num" x="220" y="352" text-anchor="middle">50%</text>
+      <text class="muted num" x="380" y="352" text-anchor="middle">100%</text>
+      <line class="ceiling" x1="360.8" y1="112" x2="360.8" y2="322"/>
+      <text class="tiny" x="352" y="106" text-anchor="end">Claude Opus 5.5, same loop: 94%</text>
+      <text class="small" x="60" y="140">gemma4:12b</text>
+      <line class="bar" x1="104.8" y1="162" x2="165.6" y2="162"/>
+      <circle class="before" cx="104.8" cy="162" r="7"/><circle class="after" cx="165.6" cy="162" r="8"/>
+      <text class="num" x="182" y="167">14% → 33%</text>
+      <text class="small" x="60" y="208">qwen3.5:9b</text>
+      <line class="bar" x1="92" y1="230" x2="172" y2="230"/>
+      <circle class="before" cx="92" cy="230" r="7"/><circle class="after" cx="172" cy="230" r="8"/>
+      <text class="num" x="188" y="235">10% → 35%</text>
+      <text class="small" x="60" y="276">qwen3.5:4b</text>
+      <line class="bar" x1="98.4" y1="298" x2="146.4" y2="298"/>
+      <circle class="before" cx="98.4" cy="298" r="7"/><circle class="after" cx="146.4" cy="298" r="8"/>
+      <text class="num" x="162" y="303">12% → 27%</text>
+      <circle class="before" cx="66" cy="386" r="6"/><text class="muted tiny" x="78" y="390">without</text>
+      <circle class="after" cx="146" cy="386" r="6"/><text class="muted tiny" x="158" y="390">with the skill</text>
+    </svg>
+  </figure>
+  {%- else %}
+  <div class="system-map" aria-hidden="true">
+    <svg viewBox="0 0 420 420" fill="none">
+      <g class="map-orbit">
+        <path class="map-line" d="M72 178C84 94 166 46 246 66C326 86 374 164 354 244C334 324 252 372 172 352C102 334 58 270 66 204"/>
+        <circle class="map-node-signal" cx="72" cy="178" r="10"/>
+        <circle class="map-node" cx="354" cy="244" r="9"/>
+      </g>
+      <path class="map-path" d="M92 290L150 250M270 156L324 104M278 262L332 306M144 156L102 112"/>
+      <path class="map-line" d="M82 320H142V366M290 62V104H366M50 96H102M336 352V306H382"/>
+      <rect class="map-core" x="142" y="142" width="136" height="136" rx="30" transform="rotate(-6 142 142)"/>
+      <rect class="map-core-inner" x="178" y="178" width="26" height="26" rx="6"/>
+      <rect class="map-core-inner" x="216" y="178" width="26" height="26" rx="6" opacity=".65"/>
+      <rect class="map-core-inner" x="178" y="216" width="26" height="26" rx="6" opacity=".65"/>
+      <rect class="map-core-inner" x="216" y="216" width="26" height="26" rx="6"/>
+      <circle class="map-node" cx="92" cy="290" r="13"/>
+      <circle class="map-node-signal" cx="324" cy="104" r="13"/>
+      <circle class="map-node" cx="332" cy="306" r="13"/>
+      <circle class="map-node" cx="102" cy="112" r="8"/>
+      <circle class="map-node-signal" cx="82" cy="366" r="7"/>
+      <circle class="map-node" cx="366" cy="62" r="7"/>
+    </svg>
+  </div>
+  {%- endif %}
+</article>
+
+<section class="start" aria-labelledby="start-title">
+  <h2 id="start-title">Start here</h2>
+  <ol class="list">
+  {%- for slug in home.start_here -%}
+    {%- capture u -%}/{{ slug }}.html{%- endcapture -%}
+    {%- assign e = site.pages | where: "url", u | first %}
+    <li class="entry" data-tags="{{ e.tags | join: ' ' }}" data-tools="{{ e.tools | join: ' ' }}"><a href="{{ e.url | relative_url }}">{{ e.title }}</a> <span class="meta">{{ e.project }}</span></li>
+  {%- endfor %}
+  </ol>
+</section>
+
+{%- assign tech = "" | split: "" -%}
+{%- assign tool = "" | split: "" -%}
+{%- for p in site.pages -%}
+  {%- if p.tags -%}{%- assign tech = tech | concat: p.tags -%}{%- endif -%}
+  {%- if p.tools -%}{%- assign tool = tool | concat: p.tools -%}{%- endif -%}
+{%- endfor -%}
+{%- assign tech = tech | uniq | sort -%}
+{%- assign tool = tool | uniq | sort %}
+<section class="contents" id="contents" aria-labelledby="contents-title">
+  <h2 id="contents-title">Contents</h2>
+  <details class="topics">
+    <summary>Browse by topic</summary>
+    <div class="topic-row"><h3 id="t-tech">Techniques</h3><ul class="chips" aria-labelledby="t-tech">
+      {%- for t in tech %}<li><a class="chip" href="#tag={{ t }}">{{ t }}</a></li>{% endfor -%}
+    </ul></div>
+    <div class="topic-row"><h3 id="t-tool">Tools</h3><ul class="chips" aria-labelledby="t-tool">
+      {%- for t in tool %}<li><a class="chip" href="#tool={{ t }}">{{ t }}</a></li>{% endfor -%}
+    </ul></div>
+  </details>
+  <p class="status" role="status" hidden></p>
+  {%- for section in home.sections %}
+  <section class="group{% if section.name == 'Prompts' %} prompts{% endif %}"><h3>{{ section.name }}</h3><ul class="list">
+    {%- for slug in section.entries -%}
+      {%- capture u -%}/{{ slug }}.html{%- endcapture -%}
+      {%- assign e = site.pages | where: "url", u | first %}
+      <li class="entry" data-tags="{{ e.tags | join: ' ' }}" data-tools="{{ e.tools | join: ' ' }}"><a href="{{ e.url | relative_url }}">{{ e.title }}</a>{% if e.project != "Prompt" %} <span class="meta">{{ e.project }}</span>{% endif %}{% if e.summary %}<p class="summary">{{ e.summary }}</p>{% endif %}</li>
+    {%- endfor %}
+  </ul></section>
+  {%- endfor %}
+  <p class="empty" hidden>No entries match this topic.</p>
+</section>
+
+<section class="about" aria-labelledby="about-title">
+  <h2 id="about-title">About</h2>
+  <div class="about-body">
+    <p>I'm Chance Shipley, an AI engineer. The entries come from these projects:</p>
+    <ul>
+      <li><a href="https://github.com/cshipleygit/pokepipe">pokepipe</a>, an open-source computer-vision and LLM pipeline that turns pack-opening videos into narrated vertical shorts.</li>
+      <li>An eval harness for skill distillation, which measures whether small local models do better on agent tasks with a short skill written from a stronger model's runs. It's in progress and not public.</li>
+      <li><a href="https://github.com/cshipleygit/switchboard">switchboard</a>, an open-source MCP server for ServiceNow, with an n8n example and an eval suite for its guardrails.</li>
+      <li>ServiceNow work: an MCP server taken from a personal project to production, agents built on it, and an agent gateway. Those entries are sanitized.</li>
+    </ul>
+    <p>Every entry follows the same <a href="{{ '/TEMPLATE.html' | relative_url }}">template</a>. Numbers come from each project's own files and logs.</p>
+  </div>
+</section>

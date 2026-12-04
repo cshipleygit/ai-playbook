@@ -1,7 +1,8 @@
 title: "Chance's AI Playbook"
-description: "How Chance Shipley builds with AI: agents, evals, guardrails and the workflows around them"
+description: "How I build and test AI systems, written up from real projects."
 author: Chance Shipley
 github_user: cshipleygit
 linkedin: https://www.linkedin.com/in/chanceshipley/
 exclude:
   - tools
+  - README.md

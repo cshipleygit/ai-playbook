@@ -1,8 +1,12 @@
-# Implementation plan instruction
-
+---
+title: "Implementation plan instruction"
+project: "Prompt"
+date: 2026-11-20
+tags: [planning]
+---
 Add this to the agent's brief, or to your agent's instructions file (CLAUDE.md, Copilot instructions) so every non-trivial task gets a plan.
 
-Used in: [Have the agent keep a living implementation plan](../habits/living-implementation-plan.md)
+Used in: [A project kit that lets coding agents carry a big build across many sessions](../setup/project-kit-for-coding-agents.md)
 
 ```
 For any change that takes more than a couple of steps, keep one implementation

@@ -1,0 +1,66 @@
+{
+  "featured": "evals/distilled-skill-results",
+  "start_here": [
+    "evals/shadow-mode-before-automating",
+    "evals/guardrail-evals-for-an-mcp-server",
+    "lessons/ci-hang-confident-fixes",
+    "case-studies/mcp-agent-platform"
+  ],
+  "sections": [
+    {
+      "name": "Evals and rollout",
+      "entries": [
+        "evals/distilled-skill-results",
+        "evals/validate-your-llm-judge",
+        "evals/held-out-tasks-and-leak-checks",
+        "evals/shadow-mode-before-automating",
+        "evals/calibrate-then-try-someone-elses-footage",
+        "evals/guardrail-evals-for-an-mcp-server"
+      ]
+    },
+    {
+      "name": "Agent design and guardrails",
+      "entries": [
+        "workflows/model-in-one-node",
+        "workflows/agent-for-the-gaps",
+        "guardrails/approval-the-model-cant-reach",
+        "guardrails/check-drafts-in-code-first",
+        "guardrails/rules-in-code",
+        "guardrails/agent-permissions-by-addition",
+        "thinking/retrieval-without-a-vector-database"
+      ]
+    },
+    {
+      "name": "Working with coding agents",
+      "entries": [
+        "setup/project-kit-for-coding-agents",
+        "thinking/tag-assumptions-prove-them-first",
+        "habits/stand-ins-then-one-real-run",
+        "workflows/plausible-to-verified",
+        "workflows/ai-exploratory-tester",
+        "workflows/mining-chat-history"
+      ]
+    },
+    {
+      "name": "When the AI was confidently wrong",
+      "entries": [
+        "lessons/ci-hang-confident-fixes",
+        "lessons/ai-tests-that-test-nothing",
+        "thinking/test-on-the-next-real-record"
+      ]
+    },
+    {
+      "name": "Case study",
+      "entries": [
+        "case-studies/mcp-agent-platform"
+      ]
+    },
+    {
+      "name": "Prompts",
+      "entries": [
+        "prompts/verification-brief",
+        "prompts/implementation-plan-instruction"
+      ]
+    }
+  ]
+}

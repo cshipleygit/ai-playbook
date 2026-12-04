@@ -1,10 +1,14 @@
-# AI as an exploratory tester that reproduces bugs but never fixes them
-
-> Give an agent a real browser, read-only access and a list of stories, and it makes a patient exploratory tester. Keep it out of production and out of the fix.
-
+---
+title: "AI as an exploratory tester that reproduces bugs but never fixes them"
+summary: "Give an agent a real browser, read-only access and a list of stories, and it makes a patient exploratory tester. Keep it out of production and out of the fix."
+project: "ServiceNow work"
+date: 2026-11-21
+tags: [testing, agents]
+tools: [servicenow, playwright]
+---
 ## The problem
 
-I needed acceptance and exploratory testing for 5 stories about our Virtual Agent (the platform's chatbot): search, ordering through the chat, and handoff. Testing a chatbot by hand is slow and repetitive, and every bug needs reproducing several times before anyone believes it. But an agent that can click around a real instance can also submit requests, contact live agents or "helpfully" fix things.
+I needed acceptance and exploratory testing for 5 stories about a Virtual Agent (the platform's chatbot): search, ordering through the chat, and handoff. Testing a chatbot by hand is slow and repetitive, and every bug needs reproducing several times before anyone believes it. But an agent that can click around a real instance can also submit requests, contact live agents or "helpfully" fix things.
 
 ## The setup
 

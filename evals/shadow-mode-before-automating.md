@@ -1,7 +1,12 @@
-# Shadow mode before you automate a human step
-
-> Before an AI takes over a decision a person makes, run it silently next to that person, compare every call it would have made, and count the mistakes nobody would have noticed. Hand over control only when that count stays at zero.
-
+---
+title: "Shadow mode before you automate a human step"
+summary: "Before an AI takes over a decision a person makes, run it silently next to that person, compare every call it would have made, and count the mistakes nobody would have noticed. Hand over control only when that count stays at zero."
+project: "pokepipe"
+date: 2026-11-21
+updated: 2026-12-02
+tags: [evals, human-in-the-loop, computer-vision]
+tools: [python, langgraph]
+---
 ## The problem
 
 My open-source video pipeline, [pokepipe](https://github.com/cshipleygit/pokepipe), finds every Pokémon card pulled in a pack-opening video. Then it stops and waits for a person to review: confirm each card, fix wrong matches, add missed ones, mark reverse holos. That review was the only manual step left, and on a 9-pack video it meant checking about 90 cards.
@@ -10,8 +15,8 @@ I wanted an auto-reviewer that settles what the evidence clearly supports and on
 
 ## The setup
 
-- **Detection:** CLIP image embeddings matched against every card in the set, on a local GPU
-- **Recovery agent:** a Claude agent (LangGraph tool loop) that suggests cards detection missed
+- **Detection:** CLIP image embeddings (OpenCLIP ViT-B-32) matched against every card in the set, on a local GPU
+- **Recovery agent:** a Claude Opus 5.5 agent (LangGraph tool loop, medium effort) that suggests cards detection missed
 - **Auto-reviewer:** plain rules, no model. It runs after detection and recovery, before the review page.
 - **The review page:** where a person confirms or corrects every card. Their decisions are saved as JSON.
 - **Me:** the reviewer, and the person deciding when the auto-reviewer gets more control
@@ -44,6 +49,8 @@ I built the auto-reviewer before recording any new footage, so the first real te
 - It sent the other 41 to a person, each with a reason. **40 of those needed no change.** It was cautious, not wrong.
 - **It caught a mistake of mine.** Replay flagged a card where the auto-reviewer disagreed with my review. I checked the footage, and the auto-reviewer was right: I'd missed a reverse holo. I fixed my review before freezing it as test data.
 
+**Then three more videos.** Across four reviewed videos, 280 cards in all, the auto-reviewer would have confirmed about a third of the cards by itself, still with **0 silent errors**. It sent 189 to a person, and **187 of those it had already got right**.
+
 ## Making it stick
 
 - **Every finished review becomes a test.** An export command freezes finished human reviews (JSON only, no footage) into the test suite. A test replays the auto-reviewer on each one and **fails if silent errors go above a baseline** stored in the repo. The baseline only ever moves down as the rules improve.
@@ -60,9 +67,39 @@ I built the auto-reviewer before recording any new footage, so the first real te
 
 ## Gotchas
 
-- **One video isn't enough.** The 50/91 result comes from a single real review. The default is still `shadow` until several more videos replay clean.
+- **Four videos aren't a benchmark.** All four replay clean, but the frozen test set in the repo holds one review so far, so the CI ratchet only guards that one until more are exported.
 - **Rules tuned on the data they're tested on.** The recovery agent's tools were partly designed on the same video. New footage is the real test.
-- **Caution has a cost.** Sending 41 decisions to a person when 40 were fine is safe, but it's still 41 decisions. The calibrator is how that number comes down.
+- **Caution has a cost.** Sending 189 cards to a person when 187 were already right is safe, but it's still 189 decisions. The calibrator is how that number comes down.
+
+## The code
+
+In [pokepipe](https://github.com/cshipleygit/pokepipe):
+
+- [`review/auto.py`](https://github.com/cshipleygit/pokepipe/blob/main/src/pokepipe/review/auto.py): the per-pack rules and the four modes
+- [`review/replay.py`](https://github.com/cshipleygit/pokepipe/blob/main/src/pokepipe/review/replay.py): replay against a finished human review, and the silent-error count
+- [`review/calibrate.py`](https://github.com/cshipleygit/pokepipe/blob/main/src/pokepipe/review/calibrate.py): the confidence cut-off fitted on human decisions
+- [`tests/test_review_testset.py`](https://github.com/cshipleygit/pokepipe/blob/main/tests/test_review_testset.py) and [`tests/fixtures/reviews/baseline.json`](https://github.com/cshipleygit/pokepipe/blob/main/tests/fixtures/reviews/baseline.json): the ratchet that runs in CI
+
+What counts as a silent error, from `replay.py`. Each string it returns is one mistake the auto-reviewer would have made without anyone noticing:
+
+```python
+def _diff(auto: ReviewedPull, human: ReviewedPull | None, name: str, namer) -> str | None:
+    if human is None:
+        return f"{name} (pack {auto.pack}): auto accepted a card the person didn't keep"
+    if human.status == Status.REJECTED:
+        return f"{name} (pack {auto.pack}): auto confirmed, person rejected"
+    if human.card_id != auto.card_id:
+        return (f"{name} (pack {auto.pack}): auto kept {name}, person chose "
+                f"{namer(human.card_id)}")
+    if human.reverse_holo != auto.reverse_holo:
+        return (f"{name} (pack {auto.pack}): auto reverse holo={auto.reverse_holo}, "
+                f"person {human.reverse_holo}")
+    if human.pack != auto.pack:
+        return f"{name}: auto pack {auto.pack}, person moved it to pack {human.pack}"
+    return None
+```
+
+A fifth case is checked after the loop: a card the person added to a pack the auto-reviewer had called complete.
 
 ## When not to use this
 

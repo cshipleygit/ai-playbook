@@ -1,5 +1,9 @@
-# Verification brief
-
+---
+title: "Verification brief"
+project: "Prompt"
+date: 2026-11-20
+tags: [verification]
+---
 Use this to hand a fix drafted in a chat to an agent that can see the real system. Have the chat fill it in. It should stand on its own, because the agent doesn't have the chat history.
 
 Used in: [From plausible to verified](../workflows/plausible-to-verified.md)

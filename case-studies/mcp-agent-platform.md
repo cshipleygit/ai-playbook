@@ -1,24 +1,29 @@
-# From my personal MCP server to an agent platform
-
-> How my side project, an MCP server that lets AI assistants work inside ServiceNow, became a production tool for my team, and then the base of an agent gateway where ServiceNow decides what every agent may do.
-
+---
+title: "From my personal MCP server to an agent platform"
+summary: "How my side project, an MCP server that lets AI assistants work inside ServiceNow, became a production tool in daily use, and then the base of an agent gateway where ServiceNow decides what every agent may do."
+project: "ServiceNow work"
+date: 2026-11-21
+updated: 2026-12-02
+tags: [agents, guardrails]
+tools: [servicenow, mcp, github-actions]
+---
 ## Where it started
 
 It started as a personal project, on my own time and my own PC, against a personal developer instance. The goal was simple: let an AI assistant do the work I actually do in ServiceNow, directly. Building catalog items, writing and running automated tests, triaging incidents and problems.
 
-At first it was a side project with no place at work yet. Once I could show it working end to end, my manager approved a move to our QA instance, and later to production.
+Once it worked end to end on my own instance, it moved to a QA instance, and later to production.
 
 ## Taking it to production
 
 What worked on my own instance broke against enterprise reality: shared environments, real permissions, other people's work in flight. The work that got it to production:
 
 - **Every user authenticates as themselves.** Least-privilege OAuth, so the AI can only do what that person can do, and the audit trail names the real person.
-- **Team rules, written where the agent reads them.** Always use the MCP tools instead of ad-hoc scripts. Confirm QA or Production before any write. Never write to Production without explicit approval. Don't create files nobody asked for.
-- **Tools that can't touch someone else's work.** For example, [test records go into an exactly named update set per piece of work](../setup/mcp-tools-never-guess-context.md), never "the first one in progress".
-- **A repeatable setup.** A Windows PowerShell setup flow and VS Code configuration so teammates could install it themselves.
+- **Shared rules, written where the agent reads them.** Always use the MCP tools instead of ad-hoc scripts. Confirm QA or Production before any write. Never write to Production without explicit approval. Don't create files nobody asked for.
+- **Tools that can't touch someone else's work.** For example, [test records go into an exactly named update set per piece of work](../guardrails/agent-permissions-by-addition.md), never "the first one in progress".
+- **A repeatable setup.** A Windows PowerShell setup flow and VS Code configuration so other developers could install it themselves.
 - **New tools where the work needed them.** For example, tools to build Automated Test Framework suites from acceptance criteria, which [taught me to distrust passing tests](../lessons/ai-tests-that-test-nothing.md).
 
-**Result:** teammates use it every day. In a before-and-after review of my own work (14 stories and 9 incidents), it cut story development effort about 6x and incident triage time 6–10x. I co-presented it to the whole company at a town hall, with a live build of a familiar catalog request and Q&A.
+**Result:** it is in daily use. In a before-and-after review of my own work (14 stories and 9 incidents), it cut story development effort about 6x and incident triage time 6–10x.
 
 ## The first agent: Problem triage
 
@@ -106,7 +111,7 @@ So I designed a gateway: **one ServiceNow API that any system or team can call, 
 
 | Piece | Status |
 |---|---|
-| MCP server with per-user OAuth and team standards | In production, used daily by my team |
+| MCP server with per-user OAuth and shared standards | In production, in daily use |
 | Problem triage agent | Working, now running through the gateway |
 | Demand agent | In production |
 | Agent Gateway: caller API, role checks, run records, dispatch, audit logging | Built in QA, with agents onboarded |

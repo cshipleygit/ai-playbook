@@ -1,7 +1,12 @@
-# Three confident fixes for a CI hang, then one measurement
-
-> When an agent keeps fixing a bug by reasoning about an environment it can't see, stop it and make it measure. One probe on the real machine beat three well-argued guesses.
-
+---
+title: "Three confident fixes for a CI hang, then one measurement"
+summary: "When an agent keeps fixing a bug by reasoning about an environment it can't see, stop it and make it measure. One probe on the real machine beat three well-argued guesses."
+project: "pokepipe"
+date: 2026-11-20
+updated: 2026-12-02
+tags: [debugging, testing]
+tools: [claude-code, github-actions]
+---
 ## The problem
 
 After a change to how my video pipeline rendered audio, every CI run hung in the test step until GitHub Actions cancelled it at 20 minutes. Locally, everything passed. The agent had written the change, so it went looking for the cause.
@@ -10,7 +15,7 @@ Each fix it proposed was specific and plausible, and came with a clear explanati
 
 ## The setup
 
-- **Agent (Claude Code):** wrote the render code, the fixes and the commits
+- **Agent (Claude Code, Claude Opus 5.5):** wrote the render code, the fixes and the commits
 - **CI:** GitHub Actions on a GPU-less Ubuntu runner, with whatever ffmpeg build the runner image ships
 - **Local machine:** Windows, NVIDIA GPU, a newer ffmpeg
 - **Me:** pushed, watched CI, and called time on the guessing
@@ -51,6 +56,10 @@ versions of every tool involved, time each step of the failing test, then
 rerun the failing step with one ingredient removed at a time. Report the
 results as annotations. We'll fix it once we know.
 ```
+
+## The code
+
+In [pokepipe](https://github.com/cshipleygit/pokepipe), [`render/ffmpeg.py`](https://github.com/cshipleygit/pokepipe/blob/main/src/pokepipe/render/ffmpeg.py) renders each shot's picture and sound in separate ffmpeg runs, and its docstring says why, so the next agent doesn't merge them back. [`.github/workflows/ci.yml`](https://github.com/cshipleygit/pokepipe/blob/main/.github/workflows/ci.yml) is the CI that hung.
 
 ## When not to use this
 

@@ -1,7 +1,12 @@
-# Test every claimed fix on the next real record
-
-> An AI diagnosing a live system will sound equally sure when it's right and when it's wrong, including when it takes back an earlier mistake. The only reliable check is the next real record.
-
+---
+title: "Test every claimed fix on the next real record"
+summary: "An AI diagnosing a live system will sound equally sure when it's right and when it's wrong, including when it takes back an earlier mistake. The only reliable check is the next real record."
+project: "ServiceNow work"
+date: 2026-11-21
+updated: 2026-12-02
+tags: [debugging, verification]
+tools: [servicenow, mcp]
+---
 ## The problem
 
 When I troubleshoot platform behaviour with an AI agent, it reads configuration, forms a root cause and says it with confidence: "the smoking gun", "that confirms it", "that is the right fix". Often it's right. But across months of chat history, I found the same pattern again and again: a confident diagnosis, a fix, and then the next real record behaving exactly as before.
@@ -24,14 +29,14 @@ The AI's confidence never changed between its right and wrong answers. So confid
 
 ## A real example: four confident fixes in a row
 
-**The goal:** automatically created changes should skip approval. Instead, every one landed in the Authorize state with 37 approvers.
+**The goal:** automatically created changes should skip approval. Instead, every one landed in the Authorize state with a full list of approvers.
 
 | # | The AI's confident claim | What disproved it | What happened next |
 |---|---|---|---|
 | 1 | The approval policy "is not the control point for this model" | My pushback: there had to be a way to bypass approvals without editing the flow | "You're right." It found two matching rules at the same order. |
 | 2 | Give the custom rule a lower order (−1) | The next change still went to Authorize | "I was wrong to recommend `-1`; this record gave us the clean proof." It switched to +1. |
 | 3 | +1 fixes it: "the configuration is now positioned correctly" | The next change "did **not** auto-approve [...] This disproves my priority conclusion" | It proposed excluding these changes from the high-risk rule. |
-| 4 | "Yes. That is the right fix." | The next change still created 37 approvals | "My earlier claim [...] was incorrect." It advised rolling the policy edits back. |
+| 4 | "Yes. That is the right fix." | The next change still created the full set of approvals | "My earlier claim [...] was incorrect." It advised rolling the policy edits back. |
 
 The retraction in row 2 sounds like the moment the AI finally got it right. It wasn't. The "clean proof" was wrong too.
 
@@ -39,11 +44,9 @@ The retraction in row 2 sounds like the moment the AI finally got it right. It w
 
 In all, about 6 test records disproved 4 confident claims before the real fix.
 
-## Two shorter cases
+## The same pattern, twice more
 
-**A list that showed blank names, except for admins.** The AI's explanation moved from a missing display value, to a field-level ACL added in May ("a strong candidate"), to the `name` field not being marked as Display ("the shared defect"). I brought two facts: the May ACL didn't exist in Production, where the bug also happened, and admins could see the names. Asked "But why does it not show for Admins then", the AI first doubled down, saying the Display setting affected admins too. When I asked again, it retracted: "Please do not change that dictionary setting based on my earlier suggestion." When I asked it to just find the cause, it mapped every read ACL against a regular user's roles and found a platform "Deny Unless" read ACL blocking users who can't grant the role. Its debug trace had misled it because the trace ran without a real record. It proposed a targeted allow ACL for the 8 affected roles, leaving the platform ACL untouched.
-
-**A change stuck in New after deployment.** The AI's first root cause was the auto-close setting. Its second was "the smoking gun [...] in the **pipeline itself**", based on a pipeline file that happened to be open in my editor: the GitHub workflow, when the failing pipeline was Jenkins. ("STOP LOOKING AT CI 1.") Its third was a timing race, which drew: "You keep defaulting to timing when I have you troubleshoot issues." The decisive fact came from me: "We installed the plugin in Prod recently would that be why". QA and Production were on different major versions of the plugin, and the vendor documentation mapped the change to one system property. When the AI said other changes would "almost certainly" be unaffected, I asked it to confirm instead, and it checked the trigger conditions and the backlog. Along the way it offered to change the setting in Production right then; I declined.
+Two other diagnoses went the same way. In one, the AI's explanation moved through three causes, and it doubled down once before retracting. A counterexample I brought ("admins can see it") ended the wrong theories, and its debug trace had misled it because the trace ran without a real record. In the other, it reached for a timing race for the third time across different problems, and treated a pipeline file that happened to be open in my editor as "the pipeline", when the failing one was a different system. It also offered to change a production setting right then; I declined. Both times the decisive fact came from me, and the fix was confirmed on a real record afterwards.
 
 ## What works
 
